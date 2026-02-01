@@ -1,0 +1,456 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{{ site_title|default:_("Django site admin") }}{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <style>
+        :root {
+            --primary-color: #0066cc;
+            --primary-dark: #0052a3;
+            --accent-color: #ffa500;
+            --accent-dark: #ff8c00;
+            --text-primary: #1a1a2e;
+            --text-secondary: #666;
+            --border-color: #e0e0e0;
+            --bg-light: #f5f7fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-bottom: none;
+        }
+
+        #site-name a {
+            color: white !important;
+            font-size: 20px;
+            font-weight: 900;
+        }
+
+        #user-tools {
+            color: white !important;
+        }
+
+        #user-tools a {
+            color: rgba(255, 255, 255, 0.9) !important;
+        }
+
+        #user-tools a:hover {
+            color: white !important;
+        }
+
+        #sidebar {
+            background: white;
+            border-right: 1px solid var(--border-color);
+        }
+
+        #sidebar h2 {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 12px 15px;
+            margin: 0;
+            font-size: 14px;
+            border: none;
+        }
+
+        #sidebar .module {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        #sidebar ul {
+            padding: 10px;
+        }
+
+        #sidebar ul li {
+            list-style: none;
+            margin-bottom: 5px;
+        }
+
+        #sidebar a {
+            color: var(--primary-color);
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            display: block;
+        }
+
+        #sidebar a:hover {
+            background: var(--bg-light);
+            color: var(--primary-dark);
+        }
+
+        #content {
+            background: var(--bg-light);
+            padding: 20px;
+        }
+
+        h1 {
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+
+        h2 {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 12px 15px;
+            margin: 20px 0 15px 0;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .module {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .module h2 {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 12px 15px;
+            margin: 0;
+            font-size: 16px;
+            border-radius: 0;
+        }
+
+        .module h3 {
+            color: var(--text-primary);
+            padding: 15px 20px 10px;
+            margin: 0;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .module table {
+            width: 100%;
+        }
+
+        .module tbody tr:hover {
+            background: var(--bg-light);
+        }
+
+        .submit-row {
+            padding: 15px 20px;
+            background: var(--bg-light);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .submit-row input,
+        .submit-row a.button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .submit-row input:hover,
+        .submit-row a.button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+        }
+
+        .submit-row a.deletelink {
+            background: #dc3545;
+        }
+
+        .submit-row a.deletelink:hover {
+            background: #c82333;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+
+        a.button,
+        .button,
+        input[type="submit"] {
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%) !important;
+            color: white !important;
+            border-radius: 6px !important;
+            padding: 10px 20px !important;
+            transition: all 0.3s ease !important;
+            border: none !important;
+            text-decoration: none;
+        }
+
+        a.button:hover,
+        .button:hover,
+        input[type="submit"]:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 12px rgba(255, 165, 0, 0.3) !important;
+        }
+
+        a.addlink {
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%) !important;
+        }
+
+        a.deletelink {
+            background: #dc3545 !important;
+        }
+
+        a.deletelink:hover {
+            background: #c82333 !important;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        input[type="date"],
+        input[type="number"],
+        textarea,
+        select {
+            border: 1px solid var(--border-color) !important;
+            border-radius: 6px !important;
+            padding: 10px 12px !important;
+            transition: all 0.3s ease !important;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        input[type="email"]:focus,
+        input[type="date"]:focus,
+        input[type="number"]:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--primary-color) !important;
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1) !important;
+            outline: none !important;
+        }
+
+        .fieldBox {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .fieldBox h4 {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 12px 15px;
+            margin: 0;
+            font-size: 13px;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .fieldBox .field-box {
+            padding: 15px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 15px 0;
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+        }
+
+        th {
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            border: none;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tbody tr:hover {
+            background: var(--bg-light);
+        }
+
+        .errorlist {
+            background: #fee;
+            border: 1px solid #fcc;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            color: #c33;
+            list-style: none;
+        }
+
+        .errorlist li {
+            margin-bottom: 5px;
+        }
+
+        .errorlist li:last-child {
+            margin-bottom: 0;
+        }
+
+        .errors {
+            background: #fee;
+            border: 1px solid #fcc;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-top: 8px;
+            color: #c33;
+            font-size: 12px;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .inline-group {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .change-list {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        #result_list thead th {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 12px 15px;
+            border: none;
+        }
+
+        #result_list tbody tr:hover {
+            background: var(--bg-light);
+        }
+
+        .paginator {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .paginator a,
+        .paginator span {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            text-decoration: none;
+            color: var(--primary-color);
+        }
+
+        .paginator a:hover {
+            background: var(--bg-light);
+        }
+
+        .paginator .this-page {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .actions {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .actions label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .actions select {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .actions button {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%) !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 6px !important;
+            padding: 10px 20px !important;
+            cursor: pointer !important;
+            font-weight: 600 !important;
+            transition: all 0.3s ease !important;
+        }
+
+        .actions button:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3) !important;
+        }
+
+        a {
+            color: var(--primary-color);
+            transition: color 0.3s ease;
+        }
+
+        a:hover {
+            color: var(--primary-dark);
+        }
+
+        input[type="checkbox"] {
+            cursor: pointer;
+        }
+
+        input[type="checkbox"]:checked {
+            accent-color: var(--primary-color);
+        }
+    </style>
+{% endblock %}
+
+{% block branding %}
+    <div style="display: flex; align-items: center; gap: 15px;">
+        <span style="font-size: 24px;">📊</span>
+        <div>
+            <h1 style="margin: 0; color: white; font-size: 18px; font-weight: 900;">Admin Panel</h1>
+            <p style="margin: 2px 0; color: rgba(255, 255, 255, 0.8); font-size: 12px;">Gestión de CV</p>
+        </div>
+    </div>
+{% endblock %}

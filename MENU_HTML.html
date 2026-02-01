@@ -1,0 +1,174 @@
+<!-- ARCHIVO: apps/perfil/templates/perfil/cv_clean.html -->
+<!-- Este es el template completo que controla el menú principal -->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curriculum Vitae - {{ perfil.nombres }} {{ perfil.apellidos }}</title>
+    {% load static %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'perfil/css/cv_clean.css' %}">
+    <style>
+        /* ESTILOS DEL SIDEBAR FLOTANTE Y MENÚ */
+        .main-section { display: none; }
+        
+        /* SIDEBAR FLOTANTE - MENÚ PRINCIPAL */
+        #cv-sidebar {
+            position: fixed;
+            top: 0;
+            left: -260px;  /* Oculto por defecto, se desliza desde la izquierda */
+            width: 260px;
+            height: 100%;
+            background: #ffffff;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.12);
+            transition: left 0.28s ease;  /* Transición suave de 0.28 segundos */
+            z-index: 1200;
+            padding: 20px;
+        }
+        
+        /* CUANDO ESTÁ ABIERTO */
+        #cv-sidebar.open { left: 0; }
+        
+        #cv-sidebar h3 { margin-top: 0; font-size: 18px; }
+        
+        /* BOTONES DE SECCIONES EN EL MENÚ */
+        .cv-section-btn { 
+            display: block; 
+            width: 100%; 
+            margin: 8px 0; 
+            padding: 10px 12px; 
+            border: none; 
+            background: #f3f4f6; 
+            cursor: pointer; 
+            text-align: left; 
+            border-radius: 6px; 
+        }
+        
+        .cv-section-btn:hover { background: #e5e7eb; }
+        
+        /* BOTÓN HAMBURGUESA PARA ABRIR MENÚ */
+        #menu-toggle { 
+            background: none; 
+            border: none; 
+            padding: 8px 12px; 
+            font-size: 20px; 
+            cursor: pointer; 
+        }
+    </style>
+</head>
+<body>
+    <div class="cv-page">
+        
+        <!-- ====== SIDEBAR FLOTANTE (MENÚ PRINCIPAL) ====== -->
+        <aside id="cv-sidebar" aria-hidden="true">
+            <h3>Secciones</h3>
+            
+            <!-- Botón para cerrar -->
+            <button id="sidebar-close" class="cv-section-btn" onclick="document.getElementById('cv-sidebar').classList.remove('open')">Cerrar ✕</button>
+            
+            <!-- Botones de navegación por secciones -->
+            {% if experiencias_qs.exists and perfil.visibilidad_secciones.mostrar_experiencia_laboral %}
+                <button class="cv-section-btn" data-section="experiencia">Experiencia Laboral</button>
+            {% endif %}
+            {% if cursos.exists and perfil.visibilidad_secciones.mostrar_educacion_cursos %}
+                <button class="cv-section-btn" data-section="educacion">Educación y Cursos</button>
+            {% endif %}
+            {% if reconocimientos.exists and perfil.visibilidad_secciones.mostrar_reconocimientos %}
+                <button class="cv-section-btn" data-section="reconocimientos">Reconocimientos</button>
+            {% endif %}
+            {% if productos_laborales.exists and perfil.visibilidad_secciones.mostrar_productos_laborales %}
+                <button class="cv-section-btn" data-section="productos_laborales">Productos Laborales</button>
+            {% endif %}
+            {% if productos_academicos.exists and perfil.visibilidad_secciones.mostrar_productos_academicos %}
+                <button class="cv-section-btn" data-section="productos_academicos">Productos Académicos</button>
+            {% endif %}
+        </aside>
+        
+        <!-- ====== HEADER PREMIUM CON MENÚ ====== -->
+        <div class="cv-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1 class="full-name">{{ perfil.nombres }} {{ perfil.apellidos }}</h1>
+                    {% if perfil.descripcionperfil %}
+                        <p class="profession">{{ perfil.descripcionperfil }}</p>
+                    {% endif %}
+                </div>
+                
+                <!-- BOTONES DEL HEADER (derecha) -->
+                <div class="header-right no-print">
+                    <!-- Botón hamburguesa para abrir menú lateral -->
+                    <button id="menu-toggle" class="btn-admin" aria-label="Abrir menú">☰</button>
+                    
+                    <!-- Botón Marketplace -->
+                    <a href="{% url 'marketplace' %}" class="btn-admin">
+                        <span class="admin-icon">🎁</span> Marketplace
+                    </a>
+                    
+                    <!-- Botón Admin -->
+                    <a href="{% url 'admin:index' %}" class="btn-admin">
+                        <span class="admin-icon">⚙️</span> Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTENIDO PRINCIPAL (el resto del CV) -->
+        <div class="cv-body">
+            <!-- ... contenido de secciones ... -->
+        </div>
+    </div>
+
+    <!-- ====== JAVASCRIPT DEL MENÚ ====== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sidebar = document.getElementById('cv-sidebar');
+            const toggle = document.getElementById('menu-toggle');
+            const sectionButtons = document.querySelectorAll('.cv-section-btn');
+
+            // Click en botón hamburguesa abre/cierra menú
+            if (toggle) {
+                toggle.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    sidebar.classList.toggle('open');
+                });
+            }
+
+            // Oculta todas las secciones
+            function hideAllSections() {
+                document.querySelectorAll('.main-section').forEach(function (el) {
+                    el.style.display = 'none';
+                });
+            }
+
+            // Al cargar, muestra solo "Experiencia Laboral"
+            hideAllSections();
+            const experiencia = document.getElementById('experiencia');
+            if (experiencia) experiencia.style.display = 'block';
+
+            // Click en botón de sección
+            sectionButtons.forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const section = btn.getAttribute('data-section');
+                    if (!section) return;
+                    hideAllSections();
+                    const target = document.getElementById(section);
+                    if (target) target.style.display = 'block';
+                    sidebar.classList.remove('open');  // Cierra menú
+                });
+            });
+
+            // Cierra menú cuando haces click fuera
+            document.addEventListener('click', function (e) {
+                if (!sidebar.contains(e.target) && !toggle.contains(e.target)) {
+                    sidebar.classList.remove('open');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Descargar CV Personalizado</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0066cc 0%, #00a651 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .page-wrapper {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 500ms cubic-bezier(.2,.9,.3,1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 8px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        form { }
+
+        .sections-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .section-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px;
+            transition: all 300ms cubic-bezier(.2,.9,.3,1);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .section-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            transform: translateY(-4px);
+        }
+
+        .section-card.disabled {
+            background: #f8fafc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .section-card.disabled:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: #e2e8f0;
+        }
+
+        .section-card input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 240ms ease;
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: white;
+        }
+
+        .section-card input[type="checkbox"]:checked {
+            background: linear-gradient(135deg, #0066cc, #00a651);
+            border-color: #0066cc;
+            box-shadow: inset 0 0 0 2px white;
+        }
+
+        .section-card input[type="checkbox"]:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #0f172a;
+            padding-right: 40px;
+        }
+
+        .section-icon {
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #0066cc15, #00a65115);
+            border-radius: 10px;
+        }
+
+        .section-card.disabled .checkbox-label {
+            color: #94a3b8;
+        }
+
+        .disabled-text {
+            display: block;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 240ms ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0066cc, #00a651);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0, 102, 204, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #0f172a;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 24px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .sections-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <div class="container">
+            <div class="header">
+                <h1>📥 Descargar CV Personalizado</h1>
+                <p class="subtitle">Selecciona qué secciones quieres incluir en tu descarga</p>
+            </div>
+
+            <form method="GET" action="{% url 'descargar_cv_personalizado' %}">
+                <div class="sections-grid">
+                    <!-- Experiencia Laboral -->
+                    <div class="section-card {% if not tiene_experiencias %}disabled{% endif %}">
+                        <input type="checkbox" id="exp" name="experiencia" value="on" {% if not tiene_experiencias %}disabled{% endif %}>
+                        <label for="exp" class="checkbox-label">
+                            <span class="section-icon">★</span>
+                            <span>
+                                Experiencia Laboral
+                                {% if not tiene_experiencias %}<span class="disabled-text">Sin datos</span>{% endif %}
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Formación Académica -->
+                    <div class="section-card {% if not tiene_cursos %}disabled{% endif %}">
+                        <input type="checkbox" id="edu" name="cursos" value="on" {% if not tiene_cursos %}disabled{% endif %}>
+                        <label for="edu" class="checkbox-label">
+                            <span class="section-icon">★</span>
+                            <span>
+                                Formación Académica
+                                {% if not tiene_cursos %}<span class="disabled-text">Sin datos</span>{% endif %}
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Reconocimientos -->
+                    <div class="section-card {% if not tiene_reconocimientos %}disabled{% endif %}">
+                        <input type="checkbox" id="awd" name="reconocimientos" value="on" {% if not tiene_reconocimientos %}disabled{% endif %}>
+                        <label for="awd" class="checkbox-label">
+                            <span class="section-icon">★</span>
+                            <span>
+                                Reconocimientos
+                                {% if not tiene_reconocimientos %}<span class="disabled-text">Sin datos</span>{% endif %}
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Productos Académicos -->
+                    <div class="section-card {% if not tiene_productos_academicos %}disabled{% endif %}">
+                        <input type="checkbox" id="prod-ac" name="productos_academicos" value="on" {% if not tiene_productos_academicos %}disabled{% endif %}>
+                        <label for="prod-ac" class="checkbox-label">
+                            <span class="section-icon">★</span>
+                            <span>
+                                Productos Académicos
+                                {% if not tiene_productos_academicos %}<span class="disabled-text">Sin datos</span>{% endif %}
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Productos Laborales -->
+                    <div class="section-card {% if not tiene_productos_laborales %}disabled{% endif %}">
+                        <input type="checkbox" id="prod-lb" name="productos_laborales" value="on" {% if not tiene_productos_laborales %}disabled{% endif %}>
+                        <label for="prod-lb" class="checkbox-label">
+                            <span class="section-icon">★</span>
+                            <span>
+                                Productos Laborales
+                                {% if not tiene_productos_laborales %}<span class="disabled-text">Sin datos</span>{% endif %}
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Ventas Garage -->
+                    <div class="section-card {% if not tiene_ventas %}disabled{% endif %}">
+                        <input type="checkbox" id="garage" name="ventas" value="on" {% if not tiene_ventas %}disabled{% endif %}>
+                        <label for="garage" class="checkbox-label">
+                            <span class="section-icon">★</span>
+                            <span>
+                                Ventas Garage
+                                {% if not tiene_ventas %}<span class="disabled-text">Sin datos</span>{% endif %}
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">Descargar CV</button>
+                    <button type="button" class="btn btn-secondary" onclick="history.back()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
+
